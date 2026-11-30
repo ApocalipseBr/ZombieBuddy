@@ -55,19 +55,13 @@ public class Patch_ZomboidFileSystem {
         }
     }
 
-    // @Patch(className = "zombie.ZomboidFileSystem", methodName = "getAllModFolders")
-    // public class Patch_getAllModFolders {
-    //     @Patch.OnEnter
-    //     public static void enter(@Patch.Local("t0") long t0) {
-    //         t0 = System.nanoTime();
-    //     }
-    // 
-    //     @Patch.OnExit
-    //     public static void exit(List<String> out, @Patch.Local("t0") long t0) {
-    //         long elapsedMS = (System.nanoTime() - t0) / 1_000_000L;
-    //         if ( elapsedMS > 1000 ) Logger.info("ZomboidFileSystem.getAllModFolders() took " + elapsedMS + " ms");
-    //     }
-    // }
+    @Patch(className = "zombie.ZomboidFileSystem", methodName = "getAllModFolders")
+    public class Patch_getAllModFolders {
+        @Patch.OnExit
+        public static void exit(List<String> out) {
+            LauncherModTemplate.preferStagedJavaMods(out);
+        }
+    }
 
     @Patch(className = "zombie.ZomboidFileSystem", methodName = "getAllModFoldersAux")
     public class Patch_getAllModFoldersAux {

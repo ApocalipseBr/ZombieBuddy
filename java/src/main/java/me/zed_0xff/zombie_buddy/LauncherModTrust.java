@@ -60,9 +60,13 @@ final class LauncherModTrust {
     }
 
     static void initialize() {
-        if (!SESSION.approvals.isEmpty()) {
+        if (SESSION.hasApprovals()) {
             Logger.info("Launcher supplied session approvals for Java mods.");
         }
+    }
+
+    boolean hasApprovals() {
+        return !approvals.isEmpty();
     }
 
     boolean manages(String modId) {

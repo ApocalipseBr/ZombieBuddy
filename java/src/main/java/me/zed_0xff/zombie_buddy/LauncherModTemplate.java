@@ -70,6 +70,27 @@ public final class LauncherModTemplate {
         return mergeMods(MOD_IDS, mods);
     }
 
+    public static void preferStagedJavaMods(List<String> modFolders) {
+        if (!GameServer.server && LauncherModTrust.SESSION.hasApprovals()) {
+            prioritizeStagedJavaMods(modFolders, Utils.getCachePath(), LauncherModTrust.SESSION);
+        }
+    }
+
+    static void prioritizeStagedJavaMods(List<String> modFolders, Path cache, LauncherModTrust trust) {
+        if (cache == null) return;
+        Path staged = stagedMods(cache.toAbsolutePath().normalize());
+        int nextPreferred = 0;
+        for (int index = 0; index < modFolders.size(); index++) {
+            Path folder = Path.of(modFolders.get(index)).toAbsolutePath().normalize();
+            if (staged.equals(folder.getParent()) && trust.manages(folder.getFileName().toString())) {
+                if (index > nextPreferred) {
+                    modFolders.add(nextPreferred, modFolders.remove(index));
+                }
+                nextPreferred++;
+            }
+        }
+    }
+
     private static List<String> mergeMods(List<String> required, List<String> mods) {
         var sessionMods = new LinkedHashSet<>(required);
         sessionMods.addAll(mods);
