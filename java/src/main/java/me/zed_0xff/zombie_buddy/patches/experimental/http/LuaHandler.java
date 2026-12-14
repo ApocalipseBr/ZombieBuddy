@@ -16,8 +16,8 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
-import org.luaj.kahluafork.compiler.FuncState;
 import se.krka.kahlua.luaj.compiler.LuaCompiler;
+import se.krka.kahlua.vm.ChunkOrigin;
 import se.krka.kahlua.vm.Coroutine;
 import se.krka.kahlua.vm.KahluaTable;
 import se.krka.kahlua.vm.KahluaThread;
@@ -133,9 +133,8 @@ public class LuaHandler implements HttpHandler {
                 String[] chunk = chunks.get(i);
                 String fileName = chunk[0];
                 String luaCode = chunk[1];
-                FuncState.currentFile = fileName;
-                FuncState.currentfullFile = fileName;
-                closure = LuaCompiler.loadstring(luaCode, fileName, sharedEnv);
+                ChunkOrigin origin = new ChunkOrigin(fileName, fileName, null);
+                closure = LuaCompiler.loadstring(luaCode, fileName, sharedEnv, origin);
 
                 if (i < chunks.size() - 1) {
                     callNoArgs(LuaManager.thread, closure);
@@ -183,8 +182,6 @@ public class LuaHandler implements HttpHandler {
                     }
                 }
             }
-            FuncState.currentFile = null;
-            FuncState.currentfullFile = null;
         }
     }
 

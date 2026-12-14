@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import se.krka.kahlua.vm.ChunkOrigin;
 import se.krka.kahlua.vm.JavaFunction;
 import se.krka.kahlua.vm.LuaClosure;
 import se.krka.kahlua.vm.KahluaTable;
@@ -67,10 +68,10 @@ public class ZombieBuddy {
 
     public static String getClosureFilename(Object obj) {
         if (obj instanceof LuaClosure closure) {
-            if (closure == null || closure.prototype == null)
+            if (closure.prototype == null || closure.prototype.origin == null)
                 return null;
 
-            return closure.prototype.filename;
+            return closure.prototype.origin.filename();
         }
 
         return null;
@@ -78,12 +79,14 @@ public class ZombieBuddy {
 
     public static KahluaTable getClosureInfo(Object obj) {
         if (obj instanceof LuaClosure closure) {
-            if (closure == null || closure.prototype == null)
+            if (closure.prototype == null)
                 return null;
 
+            ChunkOrigin origin = closure.prototype.origin;
+            String path = origin == null ? null : origin.filename();
             var tbl = LuaManager.platform.newTable();
-            tbl.rawset("file",      closure.prototype.file);
-            tbl.rawset("filename",  closure.prototype.filename);
+            tbl.rawset("file",      origin == null ? null : origin.file());
+            tbl.rawset("filename",  path);
             tbl.rawset("name",      closure.prototype.name);
             tbl.rawset("numParams", Double.valueOf(closure.prototype.numParams));
             tbl.rawset("isVararg",  closure.prototype.isVararg);
@@ -91,7 +94,6 @@ public class ZombieBuddy {
             if (closure.prototype.lines != null && closure.prototype.lines.length > 0) {
                 tbl.rawset("line", Double.valueOf(closure.prototype.lines[0]));
             }
-            String path = closure.prototype.filename;
             if (!Utils.isBlank(path)) {
                 long lastModified = 0L;
                 try { lastModified = Files.getLastModifiedTime(Path.of(path)).toMillis(); } catch (IOException ignored) {}
