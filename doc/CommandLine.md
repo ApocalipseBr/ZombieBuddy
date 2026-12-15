@@ -81,7 +81,7 @@ Controls whether mods without ZBS signatures are allowed.
 -javaagent:ZombieBuddy.jar=allow_unsigned_mods=false --
 ```
 
-> **Note:** Invalid signatures (present `.zbs` but verification fails) are always blocked when ZBS verification is enabled.
+> **Note:** Invalid signatures (present `.zbs` but verification fails) are blocked when ZBS verification is enabled. In an Apocalipse BR launcher session, a Java mod whose mod ID, Workshop ID, SHA-256, and staged location match the launcher approval skips ZBS verification for that session. Workshop ban checks still apply.
 
 ---
 

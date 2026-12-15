@@ -800,8 +800,11 @@ public class Loader {
             boolean launcherManaged = LauncherModTrust.SESSION.manages(modId, jModInfo.infPath(), Utils.getCachePath());
             boolean launcherApproved = launcherManaged
                     && LauncherModTrust.SESSION.approves(modId, jarPath, hash, workshopItemId, Utils.getCachePath());
+            // A matching launcher approval already authenticates the staged JAR for this session.
+            ZBSVerifier.CheckResult zbsResult = launcherApproved ? ZBSVerifier.CheckResult.DISABLED
+                    : zbsCheck(jarPath, hash, workshopItemId, zbsCtx);
             modContexts.add(new ModCtx(modId, jarPath, hash, workshopItemId, workshopDetails, banInfo, steamBanned,
-                    zbsCheck(jarPath, hash, workshopItemId, zbsCtx), launcherManaged, launcherApproved));
+                    zbsResult, launcherManaged, launcherApproved));
         }
         for (ModCtx ctx : modContexts) {
             untrustAuthorForBannedMod(
