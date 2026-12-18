@@ -20,6 +20,10 @@ ZombieBuddy accepts configuration parameters through the Java agent argument str
 
 > **Note:** The `--` at the end is mandatory.
 
+## Apocalipse BR launcher mod lists
+
+In launcher sessions, ZombieBuddy loads the profile's comma-delimited `-Dapocbr.launcher.mods` list followed by the installed mods from the release-wide semicolon-delimited `-Dapocbr.experimental.asyncLuaPreparation.modsToWarm` list during the normal local mod load. The warmup list uses the current launcher's existing property name and is independent of the experimental Lua preparation toggle. Duplicate IDs are removed. Unavailable warmup mods are logged and skipped until installed. The server's multiplayer mod list and the launcher Java approval checks retain their existing behavior.
+
 ---
 
 ## Parameters

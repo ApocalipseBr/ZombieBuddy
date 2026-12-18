@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.function.Predicate;
 import zombie.gameStates.ChooseGameInfo;
 import zombie.modding.ActiveMods;
 import zombie.network.GameClient;
@@ -15,6 +16,7 @@ import static me.zed_0xff.zombie_buddy.SteamWorkshop.WorkshopItemID;
 public final class LauncherModTemplate {
     private static final List<String> MOD_IDS = List.of("ZombieBuddy", "Viewpoint", "PZVoxelStudioViewpoint");
     private static final String MODS_PROPERTY = "apocbr.launcher.mods";
+    private static final String WARMUP_MODS_PROPERTY = "apocbr.experimental.asyncLuaPreparation.modsToWarm";
     private static final String APOCBR_PACK = "APOCALISEBR_PACK";
     private static final String VIEWPOINT = "viewpoint";
 
@@ -37,9 +39,15 @@ public final class LauncherModTemplate {
                 .map(String::strip).filter(id -> !id.isEmpty()).distinct().toList();
     }
 
+    static List<String> configuredWarmupModIds() {
+        if (!isLauncherSession()) return List.of();
+        return Arrays.stream(System.getProperty(WARMUP_MODS_PROPERTY, "").split(";"))
+                .map(String::strip).filter(id -> !id.isEmpty()).distinct().toList();
+    }
+
     public static List<String> forSession(List<String> mods) {
         List<String> required = configuredModIds();
-        if (GameServer.server || required.isEmpty()) {
+        if (GameServer.server || !isLauncherSession()) {
             return mods;
         }
         boolean localList = mods == ActiveMods.getById("default").getMods()
@@ -62,8 +70,22 @@ public final class LauncherModTemplate {
             }
             available.add(modId);
         }
+        if (localList) {
+            addWarmupMods(available, id -> ChooseGameInfo.getAvailableModDetails(id) != null);
+        }
         if (available.isEmpty()) return mods;
         return localList ? mergeMods(available, mods) : mergeMods(mods, available);
+    }
+
+    static void addWarmupMods(List<String> available, Predicate<String> isAvailable) {
+        for (String modId : configuredWarmupModIds()) {
+            if (available.contains(modId)) continue;
+            if (!isAvailable.test(modId)) {
+                Logger.warn("Launcher warmup mod " + modId + " is not installed or compatible with this game build.");
+                continue;
+            }
+            available.add(modId);
+        }
     }
 
     static List<String> mergeViewpointMods(List<String> mods) {

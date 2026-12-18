@@ -10,6 +10,34 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class LauncherModTemplateTest {
     @Test
+    void loadsInstalledWarmupModsWithProfileModsEvenWhenAsyncPreparationIsDisabled() {
+        String profileProperty = "apocbr.launcher.mods";
+        String warmupProperty = "apocbr.experimental.asyncLuaPreparation.modsToWarm";
+        String enabledProperty = "apocbr.experimental.asyncLuaPreparation.enabled";
+        String previousProfile = System.getProperty(profileProperty);
+        String previousWarmup = System.getProperty(warmupProperty);
+        String previousEnabled = System.getProperty(enabledProperty);
+        try {
+            System.setProperty(profileProperty, "ProfileMod");
+            System.setProperty(warmupProperty, "WarmA; ProfileMod; Missing; WarmB;WarmA;;");
+            System.setProperty(enabledProperty, "false");
+            var available = new ArrayList<>(LauncherModTemplate.configuredModIds());
+            LauncherModTemplate.addWarmupMods(available, id -> !id.equals("Missing"));
+            assertEquals(List.of("ProfileMod", "WarmA", "WarmB"), available);
+            assertEquals(List.of("ProfileMod"), LauncherModTemplate.configuredModIds());
+        } finally {
+            restoreProperty(profileProperty, previousProfile);
+            restoreProperty(warmupProperty, previousWarmup);
+            restoreProperty(enabledProperty, previousEnabled);
+        }
+    }
+
+    private static void restoreProperty(String key, String value) {
+        if (value == null) System.clearProperty(key);
+        else System.setProperty(key, value);
+    }
+
+    @Test
     void putsStagedJavaModsWithSessionApprovalsFirstAndPreservesTheirOrder() {
         Path cache = Path.of("test-cache").toAbsolutePath();
         Path stage = LauncherModTemplate.stagedMods(cache);
